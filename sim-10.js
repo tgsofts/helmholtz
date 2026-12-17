@@ -10,7 +10,6 @@ const Sim10 = (() => {
   let audioCtx = null;
 
   function approxSurfaceArea(vol) {
-    // Approximate rectangular room area S ~ 6.2 * V^(2/3)
     return 6.2 * Math.pow(vol, 2 / 3);
   }
 
@@ -27,13 +26,15 @@ const Sim10 = (() => {
 
     const rt60 = Math.min(4.5, Math.max(0.12, calcRT60()));
     const sampleCount = Math.floor(audioCtx.sampleRate * rt60);
+    const fadeSamples = Math.max(1, Math.floor(audioCtx.sampleRate * 0.005));
     const buffer = audioCtx.createBuffer(1, sampleCount, audioCtx.sampleRate);
     const data = buffer.getChannelData(0);
 
     for (let i = 0; i < sampleCount; i++) {
       const t = i / audioCtx.sampleRate;
+      const fadeIn = i < fadeSamples ? i / fadeSamples : 1;
       const env = Math.exp((-6.907 * t) / rt60);
-      data[i] = (Math.random() * 2 - 1) * env * 0.45;
+      data[i] = (Math.random() * 2 - 1) * env * fadeIn * 0.16;
     }
 
     const src = audioCtx.createBufferSource();
@@ -129,7 +130,6 @@ const Sim10 = (() => {
     const maxAxisSec = 4.0;
     const rt60 = calcRT60();
 
-    // Horizontal dB grid (0 dB down to -60 dB)
     ctx.font = "11px sans-serif";
     ctx.textAlign = "right";
     for (let db = 0; db <= 60; db += 15) {
@@ -143,7 +143,6 @@ const Sim10 = (() => {
       ctx.fillText(`-${db} dB`, left - 8, y + 4);
     }
 
-    // Vertical time ticks
     ctx.textAlign = "center";
     for (let sec = 0; sec <= maxAxisSec; sec += 1) {
       const x = left + (sec / maxAxisSec) * spanX;
@@ -156,7 +155,6 @@ const Sim10 = (() => {
       ctx.fillText(`${sec}s`, x, bottom + 18);
     }
 
-    // Schroeder decay line (0 dB -> -60 dB at RT60)
     const endSec = Math.min(maxAxisSec, rt60);
     const endDb = (endSec / rt60) * 60;
     const ex = left + (endSec / maxAxisSec) * spanX;
@@ -169,7 +167,6 @@ const Sim10 = (() => {
     ctx.lineTo(ex, ey);
     ctx.stroke();
 
-    // RT60 marker dot
     ctx.fillStyle = "#e0a800";
     ctx.beginPath();
     ctx.arc(ex, ey, 7, 0, Math.PI * 2);
@@ -178,7 +175,6 @@ const Sim10 = (() => {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Active impulse cursor
     if (state.running || state.pulseT > 0) {
       const curSec = Math.min(maxAxisSec, state.pulseT);
       const cx = left + (curSec / maxAxisSec) * spanX;

@@ -7,6 +7,7 @@ const I18N = {
     btnPause: "⏸ Pause",
     btnReset: "↺ Reset",
     paramsTitle: "Experiment Parameters",
+    audioDisclaimer: "Audio notice: Start at a low device volume, especially with headphones and during 2–20 kHz sweeps. Stop immediately if you feel discomfort. Educational demonstration only — not a medical hearing test or professional advice; provided \"as is\" without warranty.",
 
     tabSim1: "Fourier Synth",
     tabSim2: "Acoustic Beats",
@@ -112,6 +113,7 @@ const I18N = {
     btnPause: "⏸ השהה",
     btnReset: "↺ איפוס",
     paramsTitle: "פרמטרים לניסוי",
+    audioDisclaimer: "הודעת בטיחות שמע: מומלץ להתחיל בעוצמת קול נמוכה במכשיר, במיוחד עם אוזניות ובבדיקת תדרים גבוהים (2–20 kHz), ולהפסיק מיד במקרה של אי-נוחות. הדגמה חינוכית בלבד — אינה בדיקת שמיעה רפואית או ייעוץ מקצועי, וניתנת כפי שהיא (AS IS) ללא אחריות.",
 
     tabSim1: "סינתזת פורייה",
     tabSim2: "פעימות אקוסטיות",

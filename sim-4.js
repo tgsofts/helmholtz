@@ -10,6 +10,10 @@ const Sim4 = (() => {
   let osc = null;
   let gainNode = null;
 
+  function safeGainForFreq(freq) {
+    return freq < 5000 ? 0.025 : 0.04;
+  }
+
   function stopAudio() {
     if (osc) {
       try { osc.stop(); osc.disconnect(); } catch (e) {}
@@ -28,13 +32,15 @@ const Sim4 = (() => {
     if (!audioCtx) audioCtx = new AudioCtor();
     if (audioCtx.state === "suspended") audioCtx.resume();
 
+    const now = audioCtx.currentTime;
     gainNode = audioCtx.createGain();
-    gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    gainNode.gain.setValueAtTime(0.0001, now);
+    gainNode.gain.linearRampToValueAtTime(safeGainForFreq(state.freq), now + 0.08);
     gainNode.connect(audioCtx.destination);
 
     osc = audioCtx.createOscillator();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(state.freq, audioCtx.currentTime);
+    osc.frequency.setValueAtTime(state.freq, now);
     osc.connect(gainNode);
     osc.start();
   }
@@ -72,7 +78,10 @@ const Sim4 = (() => {
   function setParam(key, val) {
     state[key] = key === "mode" ? val : parseFloat(val);
     if (osc && audioCtx) {
-      osc.frequency.setTargetAtTime(state.freq, audioCtx.currentTime, 0.02);
+      osc.frequency.setTargetAtTime(state.freq, audioCtx.currentTime, 0.03);
+    }
+    if (gainNode && audioCtx) {
+      gainNode.gain.setTargetAtTime(safeGainForFreq(state.freq), audioCtx.currentTime, 0.03);
     }
   }
 
@@ -108,7 +117,10 @@ const Sim4 = (() => {
       state.freq += dt * 1100;
       if (state.freq > 20000) state.freq = 2000;
       if (osc && audioCtx) {
-        osc.frequency.setTargetAtTime(state.freq, audioCtx.currentTime, 0.015);
+        osc.frequency.setTargetAtTime(state.freq, audioCtx.currentTime, 0.02);
+      }
+      if (gainNode && audioCtx) {
+        gainNode.gain.setTargetAtTime(safeGainForFreq(state.freq), audioCtx.currentTime, 0.02);
       }
     }
     return false;
@@ -123,7 +135,6 @@ const Sim4 = (() => {
     const spanX = right - left;
     const spanY = bottom - top;
 
-    // Grid
     ctx.strokeStyle = "#edf0f7";
     ctx.lineWidth = 1;
     for (let f = 2000; f <= 20000; f += 3000) {
@@ -138,7 +149,6 @@ const Sim4 = (() => {
       ctx.fillText(`${f / 1000}k`, x, bottom + 18);
     }
 
-    // Typical sensitivity curve for selected reference age
     const cutoff = estCutoffForAge(state.age);
     ctx.fillStyle = "rgba(255, 100, 46, 0.14)";
     ctx.strokeStyle = "#ff642e";
@@ -157,7 +167,6 @@ const Sim4 = (() => {
     ctx.fill();
     ctx.stroke();
 
-    // Active probe line
     const px = left + ((state.freq - 2000) / 18000) * spanX;
     const probeSens = 1 / (1 + Math.exp((state.freq - cutoff) / 900));
     const py = bottom - probeSens * (spanY * 0.86);
@@ -186,4 +195,3 @@ const Sim4 = (() => {
 
   return { state, getControls, setParam, reset, togglePlay, getMetrics, update, draw };
 })();
-
