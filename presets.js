@@ -1,4 +1,4 @@
-const PRESETS = {
+const SIM_PRESETS = {
   sim1: [
     { label: "Square (9)", params: { shape: "square", freq: 220, harmonics: 9 } },
     { label: "Sawtooth (12)", params: { shape: "sawtooth", freq: 165, harmonics: 12 } },
