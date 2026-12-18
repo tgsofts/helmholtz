@@ -1,5 +1,6 @@
 const I18N = {
   en: {
+    pageTitle: "helmholtz — Acoustics & Sound Lab",
     subtitle: "Acoustics Lab",
     shareBtn: "Share with a Friend",
     copiedMsg: "Experiment link copied! Ready to share",
@@ -106,6 +107,7 @@ const I18N = {
     critDist: "Critical Dist."
   },
   he: {
+    pageTitle: "helmholtz — מעבדת אקוסטיקה וקול",
     subtitle: "מעבדת אקוסטיקה",
     shareBtn: "שלח לחבר",
     copiedMsg: "הקישור לניסוי הועתק! מוכן לשליחה",

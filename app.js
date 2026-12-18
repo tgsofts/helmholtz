@@ -4,7 +4,8 @@
     sim6: Sim6, sim7: Sim7, sim8: Sim8, sim9: Sim9, sim10: Sim10
   };
 
-  let currentLang = "en";
+    let currentLang = "he";
+
   let currentSimKey = "sim1";
   let lastFrame = performance.now();
 
@@ -39,6 +40,8 @@
     document.documentElement.lang = currentLang;
     document.documentElement.dir = currentLang === "he" ? "rtl" : "ltr";
     btnLang.textContent = currentLang === "he" ? "English" : "עברית";
+    if (dict.pageTitle) document.title = dict.pageTitle;
+
 
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
